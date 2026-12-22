@@ -6,5 +6,4 @@
   <Project Path="Scheduler.Core/Scheduler.Core.csproj" />
   <Project Path="Scheduler.Infrastructure/Scheduler.Infrastructure.csproj" />
   <Project Path="Scheduler.Tests/Scheduler.Tests.csproj" />
-  <Project Path="Scheduler/Scheduler.csproj" />
 </Solution>

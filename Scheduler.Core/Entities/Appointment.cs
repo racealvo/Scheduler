@@ -8,7 +8,9 @@ namespace Scheduler.Core.Entities
     {
         public int Id { get; set; }
         public int CustomerId { get; set; }
+        public Customer Customer { get; set; } = null!;
         public int TherapistId { get; set; }
+        public Therapist Therapist { get; set; } = null!;
         public DateTime StartDateTime { get; set; }
         public DateTime EndDateTime { get; set; }
         public Status Status { get; set; } = null!;

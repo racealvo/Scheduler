@@ -158,5 +158,39 @@ namespace Scheduler.Tests.Entities
 
             Assert.Equal("firstName", ex.ParamName);
         }
+
+        // ---------- Contact preference ----------
+
+        [Fact]
+        public void Constructor_ContactPreferenceOmitted_DefaultsToEmail()
+        {
+            var customer = CreateCustomer();
+
+            Assert.Equal(ContactPreference.Email, customer.ContactPreference);
+        }
+
+        [Theory]
+        [InlineData(ContactPreference.Email)]
+        [InlineData(ContactPreference.Sms)]
+        [InlineData(ContactPreference.Phone)]
+        public void Constructor_ContactPreference_IsStored(ContactPreference preference)
+        {
+            var customer = new Customer(Id, FirstName, LastName, Email, Address1, City, State, Zip,
+                contactPreference: preference);
+
+            Assert.Equal(preference, customer.ContactPreference);
+        }
+
+        [Theory]
+        [InlineData(-1)]
+        [InlineData(3)]
+        public void Constructor_UndefinedContactPreference_Throws(int raw)
+        {
+            var ex = Assert.Throws<ArgumentOutOfRangeException>(
+                () => new Customer(Id, FirstName, LastName, Email, Address1, City, State, Zip,
+                    contactPreference: (ContactPreference)raw));
+
+            Assert.Equal("contactPreference", ex.ParamName);
+        }
     }
 }

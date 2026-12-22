@@ -18,6 +18,7 @@ namespace Scheduler.Core.Entities
         public string City { get; private set; } = "";
         public string State { get; private set; } = "";
         public string Zip { get; private set; } = "";
+        public ContactPreference ContactPreference { get; private set; }
 
         private Customer() { }
 
@@ -32,7 +33,8 @@ namespace Scheduler.Core.Entities
             string zip,
             string? middleName = null,
             string? address2 = null,
-            IEnumerable<PhoneNumber>? phoneNumbers = null)
+            IEnumerable<PhoneNumber>? phoneNumbers = null,
+            ContactPreference contactPreference = ContactPreference.Email)
         {
             // Validate FirstName, LastName, Email
             if (string.IsNullOrWhiteSpace(firstName))
@@ -47,6 +49,9 @@ namespace Scheduler.Core.Entities
             if (!IsValidEmail(email))
                 throw new ArgumentException("Invalid email format.", nameof(email));
 
+            if (!Enum.IsDefined(contactPreference))
+                throw new ArgumentOutOfRangeException(nameof(contactPreference), contactPreference, "Invalid contact preference.");
+
             // Validate PhoneNumbers are valid if flow has gotten this far
 
             Id = id;
@@ -60,6 +65,7 @@ namespace Scheduler.Core.Entities
             State = state;
             Zip = zip;
             PhoneNumbers = phoneNumbers?.ToList() ?? new();
+            ContactPreference = contactPreference;
         }
 
         public static bool IsValidEmail(string email) =>

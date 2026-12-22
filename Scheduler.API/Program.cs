@@ -1,6 +1,5 @@
 using Scheduler.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Scheduler.Core.Entities;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,34 +11,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<SchedulerDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Scheduler") ?? throw new InvalidOperationException("Connection string 'SchedulerDbContext' not found."))
-    .UseAsyncSeeding(async (db, _, cancellationToken) =>
-    {
-        var changed = false;
-
-        if (!await db.Set<Therapist>().AnyAsync())
-        {
-            db.Set<Therapist>().AddRange(
-                new Therapist
-                {
-                    FirstName = "John",
-                    LastName = "Therapist",
-                    Email = "john.therapist@example.com"
-                },
-                new Therapist
-                {
-                    FirstName = "Jane",
-                    LastName = "Therapist",
-                    Email = "jane.therapist@example.com"
-                }
-            );
-            changed = true;
-        }
-
-        if (changed)
-        {
-            await db.SaveChangesAsync(cancellationToken);
-        }
-    }));
+    .UseSeeding((db, _) => SchedulerSeeder.Seed(db))
+    .UseAsyncSeeding((db, _, cancellationToken) => SchedulerSeeder.SeedAsync(db, cancellationToken)));
 
 var app = builder.Build();
 

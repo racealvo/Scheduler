@@ -52,7 +52,11 @@ namespace Scheduler.Infrastructure.Migrations
 
                     b.HasIndex("BookedById");
 
+                    b.HasIndex("CustomerId");
+
                     b.HasIndex("StatusId");
+
+                    b.HasIndex("TherapistId");
 
                     b.ToTable("Appointments");
                 });
@@ -75,6 +79,9 @@ namespace Scheduler.Infrastructure.Migrations
                     b.Property<string>("City")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ContactPreference")
+                        .HasColumnType("int");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -193,18 +200,34 @@ namespace Scheduler.Infrastructure.Migrations
                     b.HasOne("Scheduler.Core.Entities.User", "BookedBy")
                         .WithMany()
                         .HasForeignKey("BookedById")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Scheduler.Core.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Scheduler.Core.Entities.Status", "Status")
                         .WithMany()
                         .HasForeignKey("StatusId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Scheduler.Core.Entities.Therapist", "Therapist")
+                        .WithMany()
+                        .HasForeignKey("TherapistId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("BookedBy");
 
+                    b.Navigation("Customer");
+
                     b.Navigation("Status");
+
+                    b.Navigation("Therapist");
                 });
 
             modelBuilder.Entity("Scheduler.Core.Entities.Customer", b =>
