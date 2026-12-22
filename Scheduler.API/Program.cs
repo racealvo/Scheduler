@@ -1,5 +1,6 @@
 using Scheduler.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Scheduler.API.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,8 @@ builder.Services.AddDbContext<SchedulerDbContext>(options =>
     .UseSeeding((db, _) => SchedulerSeeder.Seed(db))
     .UseAsyncSeeding((db, _, cancellationToken) => SchedulerSeeder.SeedAsync(db, cancellationToken)));
 
+builder.Services.AddSignalR(); // Configure the HTTP request pipeline.
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -23,7 +26,6 @@ if (app.Environment.IsDevelopment())
     await db.Database.MigrateAsync();   // creates the DB if missing, applies migrations, then runs UseAsyncSeeding
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -34,5 +36,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHub<AppointmentsHub>("/hubs/appointments");
 
 app.Run();
