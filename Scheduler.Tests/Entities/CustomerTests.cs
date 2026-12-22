@@ -5,7 +5,7 @@ namespace Scheduler.Tests.Entities
 {
     public class CustomerTests
     {
-        private const string Id = "cust-1";
+        private const int Id = 1;
         private const string FirstName = "Jane";
         private const string LastName = "Doe";
         private const string Email = "jane.doe@example.com";

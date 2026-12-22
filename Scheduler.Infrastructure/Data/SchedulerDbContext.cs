@@ -8,7 +8,7 @@ namespace Scheduler.Infrastructure.Data
 {
     public class SchedulerDbContext: DbContext
     {
-        SchedulerDbContext(DbContextOptions<SchedulerDbContext> dbContextOptions) : base(dbContextOptions) {}
+        public SchedulerDbContext(DbContextOptions<SchedulerDbContext> dbContextOptions) : base(dbContextOptions) {}
 
         public DbSet<Therapist> Therapists => Set<Therapist>();
         public DbSet<Customer> Customers => Set<Customer>();

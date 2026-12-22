@@ -6,12 +6,12 @@ namespace Scheduler.Core.Entities
 {
     public class Appointment
     {
-        string _id;
-        string _customerId;
-        string _therapistId;
-        DateTime _startDateTime;
-        DateTime _endDateTime;
-        Status _status;
-        User _bookedBy;   // User ID of the person who booked the appointment
+        public int Id { get; set; }
+        public int CustomerId { get; set; }
+        public int TherapistId { get; set; }
+        public DateTime StartDateTime { get; set; }
+        public DateTime EndDateTime { get; set; }
+        public Status Status { get; set; } = null!;
+        public User BookedBy { get; set; } = null!;   // User ID of the person who booked the appointment
     }
 }

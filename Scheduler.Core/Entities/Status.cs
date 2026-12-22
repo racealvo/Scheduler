@@ -6,7 +6,7 @@ namespace Scheduler.Core.Entities
 {
     public class Status
     {
-        string _id;
-        string _name;   // e.g. "Scheduled", "Completed", "Cancelled", "No Show"
+        public int Id { get; set; }
+        public string Name { get; set; } = "";   // e.g. "Scheduled", "Completed", "Cancelled", "No Show"
     }
 }

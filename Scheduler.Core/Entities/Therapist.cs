@@ -6,10 +6,10 @@ namespace Scheduler.Core.Entities
 {
     public class Therapist
     {
-        string _id;
-        string _firstName;
-        string _lastName;
-        string _middleName;
-        string _email;
+        public int Id { get; set; }
+        public string FirstName { get; set; } = "";
+        public string LastName { get; set; } = "";
+        public string? MiddleName { get; set; }
+        public string Email { get; set; } = "";
     }
 }

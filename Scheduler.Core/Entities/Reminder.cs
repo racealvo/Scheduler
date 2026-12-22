@@ -6,8 +6,7 @@ namespace Scheduler.Core.Entities
 {
     public class Reminder
     {
-        string _id;
-        string _appointmentId;
-
+        public int Id { get; set; }
+        public int AppointmentId { get; set; }
     }
 }

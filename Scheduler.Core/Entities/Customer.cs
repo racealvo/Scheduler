@@ -7,7 +7,7 @@ namespace Scheduler.Core.Entities
 {
     public class Customer
     {
-        public string Id { get; private set; } = "";
+        public int Id { get; private set; }
         public string FirstName { get; private set; } = "";
         public string? MiddleName { get; private set; }
         public string LastName { get; private set; } = "";
@@ -22,7 +22,7 @@ namespace Scheduler.Core.Entities
         private Customer() { }
 
         public Customer(
-            string id,
+            int id,
             string firstName,
             string lastName,
             string email,
