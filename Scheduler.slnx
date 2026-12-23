@@ -2,6 +2,9 @@
   <Folder Name="/Solution Items/">
     <File Path="CLAUDE.md" />
   </Folder>
+  <Folder Name="/Tools/">
+    <Project Path="Scheduler.HubTestClient/Scheduler.HubTestClient.csproj" Id="a33c4bdf-5985-4a7e-b998-785b7f82feec" />
+  </Folder>
   <Project Path="Scheduler.API/Scheduler.API.csproj" />
   <Project Path="Scheduler.Core/Scheduler.Core.csproj" />
   <Project Path="Scheduler.Infrastructure/Scheduler.Infrastructure.csproj" />
