@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+	  <ProjectReference Include="..\Scheduler.Contracts\Scheduler.Contracts.csproj" />
 	  <ProjectReference Include="..\Scheduler.Infrastructure\Scheduler.Infrastructure.csproj" />
 	  <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">

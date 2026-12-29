@@ -1,17 +1,18 @@
 ﻿using Microsoft.AspNetCore.SignalR;
+using Scheduler.Contracts;
 
 namespace Scheduler.API.Hubs
 {
-    public class AppointmentsHub : Hub
+    public class AppointmentsHub : Hub<IAppointmentClient>, IAppointmentsHub
     {
-        public string Ping()
+        public Task<string> Ping()
         {
-            return "Pong";
+            return Task.FromResult("Pong");
         }
 
-        public string Echo(string message)
+        public Task<string> Echo(string message)
         {
-            return $"Hub response - Echo: {message}";
+            return Task.FromResult($"Hub response - Echo: {message}");
         }
     }
 }
