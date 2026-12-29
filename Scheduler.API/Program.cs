@@ -1,6 +1,7 @@
-using Scheduler.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Scheduler.API.BackgroundServices;
 using Scheduler.API.Hubs;
+using Scheduler.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,8 @@ builder.Services.AddDbContext<SchedulerDbContext>(options =>
     .UseAsyncSeeding((db, _, cancellationToken) => SchedulerSeeder.SeedAsync(db, cancellationToken)));
 
 builder.Services.AddSignalR(); // Configure the HTTP request pipeline.
+
+builder.Services.AddHostedService<TestMessageService>();
 
 var app = builder.Build();
 

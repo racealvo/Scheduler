@@ -8,6 +8,11 @@ var connection = new HubConnectionBuilder()
     .WithUrl("https://localhost:7283/hubs/appointments")
     .Build();
 
+connection.On<string>("ReceiveMessage", (message) =>
+{
+    Console.WriteLine($"Received message from hub: {message}");
+});
+
 // 2. StartAsync()
 await connection.StartAsync();
 
