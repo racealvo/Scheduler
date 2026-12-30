@@ -6,6 +6,8 @@ namespace Scheduler.API.BackgroundServices
 {
     public class TestMessageService : BackgroundService
     {
+        public int TestTherapistId { get; private set; } = 1;
+
         private readonly IHubContext<AppointmentsHub, IAppointmentClient> _hubContext;
         private readonly ILogger<TestMessageService> _logger;
 
@@ -24,8 +26,8 @@ namespace Scheduler.API.BackgroundServices
             {
                 while (await timer.WaitForNextTickAsync(stoppingToken))
                 {
-//                    await _hubContext.Clients.All.SendAsync("ReceiveMessage", $"Hello, clients! at {DateTime.Now:T}", stoppingToken);
-                    await _hubContext.Clients.All.ReceiveMessage($"Hello, clients! at {DateTime.Now:T}");
+                    TestTherapistId = TestTherapistId == 1 ? 2 : 1; // Toggle between 1 and 2 for testing
+                    await _hubContext.Clients.Group(GroupNames.Therapist(TestTherapistId)).ReceiveMessage($"Hello, clients! at {DateTime.Now:T}");
                 }
             }
             catch (OperationCanceledException ex)

@@ -8,5 +8,7 @@ namespace Scheduler.Contracts
     {
         Task<string> Ping();
         Task<string> Echo(string message);
+
+        Task SubscribeToTherapist(int therapistId);
     }
 }
