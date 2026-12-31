@@ -20,6 +20,7 @@ builder.Services.AddDbContext<SchedulerDbContext>(options =>
 builder.Services.AddSignalR(); // Configure the HTTP request pipeline.
 
 builder.Services.AddHostedService<TestMessageService>();
+builder.Services.AddHostedService<AppointmentSimulatorService>();
 
 builder.Services.AddSingleton<IAppointmentNotifier, SignalRAppointmentNotifier>();
 

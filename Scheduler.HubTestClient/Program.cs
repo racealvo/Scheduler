@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.SignalR.Client;
 using Scheduler.Contracts;
+using Scheduler.Contracts.Messages;
 
 Console.WriteLine("Press any key once the API is running...");
 Console.ReadKey();
@@ -13,6 +14,11 @@ var connection = new HubConnectionBuilder()
 connection.On<string>(nameof(IAppointmentClient.ReceiveMessage), (message) =>
 {
     Console.WriteLine($"Received message from hub: {message}");
+});
+
+connection.On<AppointmentStatusChange>(nameof(IAppointmentClient.AppointmentUpdated), (change) =>
+{
+    Console.WriteLine($"Appointment {change.AppointmentId} (therapist {change.TherapistId}): {change.Status} at {change.StartUtc:g}");
 });
 
 // Reconnection test code

@@ -42,8 +42,10 @@ namespace Scheduler.Infrastructure.Migrations
                     b.Property<DateTime>("StartDateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("StatusId")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<int>("TherapistId")
                         .HasColumnType("int");
@@ -53,8 +55,6 @@ namespace Scheduler.Infrastructure.Migrations
                     b.HasIndex("BookedById");
 
                     b.HasIndex("CustomerId");
-
-                    b.HasIndex("StatusId");
 
                     b.HasIndex("TherapistId");
 
@@ -127,23 +127,6 @@ namespace Scheduler.Infrastructure.Migrations
                     b.ToTable("Reminders");
                 });
 
-            modelBuilder.Entity("Scheduler.Core.Entities.Status", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Status");
-                });
-
             modelBuilder.Entity("Scheduler.Core.Entities.Therapist", b =>
                 {
                     b.Property<int>("Id")
@@ -209,12 +192,6 @@ namespace Scheduler.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Scheduler.Core.Entities.Status", "Status")
-                        .WithMany()
-                        .HasForeignKey("StatusId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("Scheduler.Core.Entities.Therapist", "Therapist")
                         .WithMany()
                         .HasForeignKey("TherapistId")
@@ -224,8 +201,6 @@ namespace Scheduler.Infrastructure.Migrations
                     b.Navigation("BookedBy");
 
                     b.Navigation("Customer");
-
-                    b.Navigation("Status");
 
                     b.Navigation("Therapist");
                 });

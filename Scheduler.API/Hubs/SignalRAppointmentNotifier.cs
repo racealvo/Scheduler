@@ -15,11 +15,11 @@ namespace Scheduler.API.Hubs
             _hubContext = hubContext;
         }
 
-        public Task AppointmentStatusChangedAsync(int appointmentId, int therapistId, string status, DateTime startUtc)
+        public Task AppointmentStatusChangedAsync(int appointmentId, int therapistId, AppointmentStatus status, DateTime startUtc)
         {
             return _hubContext.Clients
                 .Group(GroupNames.Therapist(therapistId))
-                .AppointmentUpdated(new AppointmentStatusChange(appointmentId, therapistId, status, startUtc));
+                .AppointmentUpdated(new AppointmentStatusChange(appointmentId, therapistId, status.ToString(), startUtc));
         }
     }
 }

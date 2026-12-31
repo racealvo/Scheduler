@@ -31,7 +31,7 @@ namespace Scheduler.API.BackgroundServices
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
-                        // log and keep going
+                        _logger.LogError(ex, "Error occurred while simulating appointment status change.");
                     }
                 }
             }
@@ -45,38 +45,34 @@ namespace Scheduler.API.BackgroundServices
         {
             // create scope, get DbContext, pick, change, save, notify
 
-            // create scope
             await using var scope = _serviceScopeFactory.CreateAsyncScope();
 
-            // get DbContext
             var dbContext = scope.ServiceProvider.GetRequiredService<SchedulerDbContext>();
 
             // pick a random scheduled appointment
             var appointmentToChange = await dbContext.Appointments
-                .Where(a => a.Status == AppointmentStatus.Scheduled)
                 .OrderBy(a => Guid.NewGuid())
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (appointmentToChange is null)
                 return;
 
-            switch (appointmentToChange.Status)
+            var oldStatus = appointmentToChange.Status;
+
+            appointmentToChange.Status = oldStatus switch
             {
-                case AppointmentStatus.Scheduled:
-                    appointmentToChange.Status = AppointmentStatus.Completed;
-                    break;
-                case AppointmentStatus.Completed:
-                    appointmentToChange.Status = AppointmentStatus.Cancelled;
-                    break;
-                case AppointmentStatus.Cancelled:
-                    appointmentToChange.Status = AppointmentStatus.NoShow;
-                    break;
-                case AppointmentStatus.NoShow:
-                    appointmentToChange.Status = AppointmentStatus.Scheduled;
-                    break;
-            }
+                AppointmentStatus.Scheduled => AppointmentStatus.Completed,
+                AppointmentStatus.Completed => AppointmentStatus.Cancelled,
+                AppointmentStatus.Cancelled => AppointmentStatus.NoShow,
+                AppointmentStatus.NoShow    => AppointmentStatus.Scheduled,
+                                          _ => AppointmentStatus.Scheduled
+            };
+
             await dbContext.SaveChangesAsync(cancellationToken);
-            await _appointmentNotifier.AppointmentStatusChangedAsync(appointmentToChange.Id, appointmentToChange.TherapistId, appointmentToChange.Status.ToString(), appointmentToChange.StartDateTime);
+            await _appointmentNotifier.AppointmentStatusChangedAsync(appointmentToChange.Id, appointmentToChange.TherapistId, appointmentToChange.Status, appointmentToChange.StartDateTime);
+
+            _logger.LogInformation("Appointment {AppointmentId} (therapist {TherapistId}): {OldStatus} → {NewStatus}",
+                appointmentToChange.Id, appointmentToChange.TherapistId, oldStatus, appointmentToChange.Status);
         }
     }
 }
