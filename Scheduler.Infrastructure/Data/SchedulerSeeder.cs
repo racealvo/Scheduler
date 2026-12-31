@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Scheduler.Core.Entities;
 using static Scheduler.Core.Entities.PhoneNumber;
+using Scheduler.Core.Enums;
 
 namespace Scheduler.Infrastructure.Data
 {
@@ -8,10 +9,6 @@ namespace Scheduler.Infrastructure.Data
     // so running this on every startup is safe.
     public static class SchedulerSeeder
     {
-        private const string Scheduled = "Scheduled";
-        private const string Completed = "Completed";
-        private const string Cancelled = "Cancelled";
-
         // The EF tools (dotnet ef database update) call the synchronous UseSeeding hook.
         public static void Seed(DbContext db) =>
             SeedAsync(db, CancellationToken.None).GetAwaiter().GetResult();
@@ -25,14 +22,6 @@ namespace Scheduler.Infrastructure.Data
                 db.Set<Therapist>().AddRange(
                     new Therapist { FirstName = "John", LastName = "Therapist", Email = "john.therapist@example.com" },
                     new Therapist { FirstName = "Jane", LastName = "Therapist", Email = "jane.therapist@example.com" });
-            }
-
-            if (!await db.Set<Status>().AnyAsync(cancellationToken))
-            {
-                db.Set<Status>().AddRange(
-                    new Status { Name = Scheduled },
-                    new Status { Name = Completed },
-                    new Status { Name = Cancelled });
             }
 
             if (!await db.Set<User>().AnyAsync(cancellationToken))
@@ -82,12 +71,10 @@ namespace Scheduler.Infrastructure.Data
 
             var therapists = await db.Set<Therapist>().OrderBy(t => t.Id).Take(2).ToListAsync(cancellationToken);
             var customers = await db.Set<Customer>().OrderBy(c => c.Id).Take(4).ToListAsync(cancellationToken);
-            var statuses = await db.Set<Status>().ToDictionaryAsync(s => s.Name, cancellationToken);
             var bookedBy = await db.Set<User>().OrderBy(u => u.Id).FirstOrDefaultAsync(cancellationToken);
 
             // Existing data that doesn't match what the sample needs: skip rather than fail startup.
-            if (therapists.Count < 2 || customers.Count < 4 || bookedBy is null ||
-                !statuses.ContainsKey(Scheduled) || !statuses.ContainsKey(Completed) || !statuses.ContainsKey(Cancelled))
+            if (therapists.Count < 2 || customers.Count < 4 || bookedBy is null)
                 return;
 
             var (john, jane) = (therapists[0], therapists[1]);
@@ -95,28 +82,28 @@ namespace Scheduler.Infrastructure.Data
             var today = DateTime.UtcNow.Date;
 
             // All times are 09:00–17:00 UTC, one hour long. Per therapist, no two overlap.
-            Appointment Book(Therapist therapist, Customer customer, int daysFromToday, int startHour, string status) => new()
+            Appointment Book(Therapist therapist, Customer customer, int daysFromToday, int startHour, AppointmentStatus status) => new()
             {
                 Therapist = therapist,
                 Customer = customer,
                 StartDateTime = today.AddDays(daysFromToday).AddHours(startHour),
                 EndDateTime = today.AddDays(daysFromToday).AddHours(startHour + 1),
-                Status = statuses[status],
+                Status = status,
                 BookedBy = bookedBy
             };
 
             db.Set<Appointment>().AddRange(
                 // John
-                Book(john, alice, 14, 9, Scheduled),
-                Book(john, brian, 7, 10, Scheduled),
-                Book(john, carla, 1, 13, Scheduled),
-                Book(john, david, -3, 11, Completed),   // in the past
+                Book(john, alice, 14, 9, AppointmentStatus.Scheduled),
+                Book(john, brian, 7, 10, AppointmentStatus.Scheduled),
+                Book(john, carla, 1, 13, AppointmentStatus.Scheduled),
+                Book(john, david, -3, 11, AppointmentStatus.Completed),   // in the past
 
                 // Jane
-                Book(jane, brian, 14, 9, Scheduled),
-                Book(jane, alice, 7, 14, Scheduled),
-                Book(jane, david, 1, 15, Scheduled),
-                Book(jane, carla, 3, 10, Cancelled));
+                Book(jane, brian, 14, 9, AppointmentStatus.Scheduled),
+                Book(jane, alice, 7, 14, AppointmentStatus.Scheduled),
+                Book(jane, david, 1, 15, AppointmentStatus.Scheduled),
+                Book(jane, carla, 3, 10, AppointmentStatus.Cancelled));
 
             await db.SaveChangesAsync(cancellationToken);
         }

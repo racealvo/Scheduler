@@ -19,10 +19,9 @@ namespace Scheduler.Infrastructure.Data.Configurations
                 .HasForeignKey(a => a.TherapistId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Likewise for lookup/reference rows: a status or user in use can't be deleted.
-            builder.HasOne(a => a.Status)
-                .WithMany()
-                .OnDelete(DeleteBehavior.Restrict);
+            builder.Property(a => a.Status)
+                   .HasConversion<string>()
+                   .HasMaxLength(20);
 
             builder.HasOne(a => a.BookedBy)
                 .WithMany()

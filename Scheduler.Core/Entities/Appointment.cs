@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Scheduler.Core.Enums;
 
 namespace Scheduler.Core.Entities
 {
@@ -13,7 +14,7 @@ namespace Scheduler.Core.Entities
         public Therapist Therapist { get; set; } = null!;
         public DateTime StartDateTime { get; set; }
         public DateTime EndDateTime { get; set; }
-        public Status Status { get; set; } = null!;
+        public AppointmentStatus Status { get; set; } = AppointmentStatus.Scheduled;
         public User BookedBy { get; set; } = null!;   // User ID of the person who booked the appointment
     }
 }

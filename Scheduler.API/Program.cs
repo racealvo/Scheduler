@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Scheduler.API.BackgroundServices;
 using Scheduler.API.Hubs;
+using Scheduler.Core.Interfaces;
 using Scheduler.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,8 @@ builder.Services.AddDbContext<SchedulerDbContext>(options =>
 builder.Services.AddSignalR(); // Configure the HTTP request pipeline.
 
 builder.Services.AddHostedService<TestMessageService>();
+
+builder.Services.AddSingleton<IAppointmentNotifier, SignalRAppointmentNotifier>();
 
 var app = builder.Build();
 
